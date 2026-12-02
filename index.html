@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meow 😿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff5c8a;
+    --pink-dark: #e23d6d;
+    --bg1: #ffe3ec;
+    --bg2: #fff5e6;
+    --ink: #5a3a22;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Fredoka', 'Segoe UI', system-ui, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(circle at 30% 20%, var(--bg2), var(--bg1) 70%);
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .screen {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity .6s ease;
+  }
+  .screen.active { opacity: 1; pointer-events: auto; }
+
+  /* ---------- Start screen ---------- */
+  #start { flex-direction: column; gap: 28px; padding: 20px; text-align: center; }
+  .start-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 36px; flex-wrap: wrap;
+  }
+  .cat { width: min(240px, 60vw); height: auto; overflow: visible; }
+  .cat.crying { animation: sob 1.2s ease-in-out infinite; }
+  @keyframes sob {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(4px) rotate(1deg); }
+  }
+  .tear {
+    transform-box: fill-box; transform-origin: center;
+    animation: tear 1.4s ease-in infinite;
+  }
+  .tear.d2 { animation-delay: .7s; }
+  .tear.d3 { animation-delay: .35s; }
+  .tear.d4 { animation-delay: 1.05s; }
+  @keyframes tear {
+    0% { transform: translateY(0) scale(.6); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translateY(70px) scale(1); opacity: 0; }
+  }
+
+  .meow-btn {
+    position: relative;
+    font-family: inherit; font-weight: 700;
+    font-size: clamp(32px, 7vw, 48px); letter-spacing: 4px;
+    color: #fff;
+    padding: 22px 56px;
+    border: none; border-radius: 999px; cursor: pointer;
+    background: linear-gradient(135deg, #ff7aa2, var(--pink) 50%, #ff3d6e);
+    box-shadow: 0 10px 0 var(--pink-dark), 0 0 0 0 rgba(255, 92, 138, .7);
+    animation: glow 1.6s ease-out infinite, wiggle 3s ease-in-out infinite;
+    transition: transform .12s;
+  }
+  .meow-btn:hover { transform: scale(1.06); }
+  .meow-btn:active { transform: translateY(6px); box-shadow: 0 4px 0 var(--pink-dark); }
+  @keyframes glow {
+    0% { box-shadow: 0 10px 0 var(--pink-dark), 0 0 0 0 rgba(255, 92, 138, .7); }
+    100% { box-shadow: 0 10px 0 var(--pink-dark), 0 0 0 30px rgba(255, 92, 138, 0); }
+  }
+  @keyframes wiggle {
+    0%, 80%, 100% { rotate: 0deg; }
+    84% { rotate: -5deg; } 88% { rotate: 5deg; } 92% { rotate: -3deg; } 96% { rotate: 2deg; }
+  }
+  .btn-col { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .hint { font-size: 18px; opacity: .8; animation: bob 1.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-6px); } }
+
+  /* ---------- Sorry screen ---------- */
+  #sorry { align-items: flex-start; }
+  #rain, #fall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .sorry-head {
+    position: relative; z-index: 5;
+    margin-top: 4vh; padding: 14px 26px;
+    text-align: center;
+    background: rgba(255, 255, 255, .75);
+    backdrop-filter: blur(6px);
+    border-radius: 24px;
+    box-shadow: 0 8px 30px rgba(226, 61, 109, .18);
+    max-width: 92vw;
+  }
+  .sorry-head h1 {
+    font-size: clamp(24px, 5.5vw, 46px);
+    color: var(--pink-dark);
+    animation: pop .7s cubic-bezier(.2, 1.6, .4, 1) both;
+  }
+  .counter { font-size: clamp(16px, 3.6vw, 22px); margin-top: 6px; font-weight: 600; }
+  .counter b { display: inline-block; color: var(--pink); font-size: 1.4em; min-width: 1.6em; }
+  .counter b.bump { animation: bump .3s ease; }
+  @keyframes bump { 50% { transform: scale(1.5); } }
+
+  .sorry-item {
+    position: absolute; z-index: 2;
+    transform: translate(-50%, -50%) rotate(var(--rot));
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 14px;
+    background: #fff;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(226, 61, 109, .22);
+    font-size: clamp(14px, 3.2vw, 20px); font-weight: 600;
+    color: var(--pink-dark);
+    white-space: nowrap;
+    animation: sorryIn .5s cubic-bezier(.2, 1.6, .4, 1) both;
+  }
+  .sorry-item .f { font-size: 1.4em; }
+  .sorry-item.bye { animation: sorryOut .5s ease forwards; }
+  @keyframes sorryIn {
+    from { transform: translate(-50%, -50%) rotate(var(--rot)) scale(0); opacity: 0; }
+    to { transform: translate(-50%, -50%) rotate(var(--rot)) scale(1); opacity: 1; }
+  }
+  @keyframes sorryOut {
+    to { transform: translate(-50%, -50%) rotate(var(--rot)) scale(0); opacity: 0; }
+  }
+
+  .burst {
+    position: absolute; left: 50%; top: 50%; z-index: 6;
+    font-size: 34px; pointer-events: none;
+    animation: burst 1.5s cubic-bezier(.1, .8, .3, 1) forwards;
+  }
+  @keyframes burst {
+    0% { transform: translate(-50%, -50%) scale(.2); opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(var(--r)); opacity: 0; }
+  }
+
+  .fall {
+    position: absolute; top: -50px; z-index: 1;
+    animation: fall linear forwards;
+    opacity: .85;
+  }
+  @keyframes fall {
+    to { transform: translate(var(--drift), 110vh) rotate(var(--spin)); }
+  }
+
+  .accept-btn {
+    position: fixed; left: 50%; bottom: 5vh; z-index: 10;
+    transform: translateX(-50%);
+    font-family: inherit; font-weight: 700;
+    font-size: clamp(18px, 4.5vw, 26px);
+    color: #fff;
+    padding: 16px 34px;
+    border: none; border-radius: 999px; cursor: pointer;
+    background: linear-gradient(135deg, #3ccf8e, #22b573);
+    box-shadow: 0 8px 0 #178a56, 0 10px 30px rgba(34, 181, 115, .35);
+    white-space: nowrap;
+  }
+  .accept-btn:active { transform: translateX(-50%) translateY(5px); box-shadow: 0 3px 0 #178a56; }
+  .accept-btn.urgent { animation: urgent 1s ease-in-out infinite; }
+  @keyframes urgent {
+    50% { transform: translateX(-50%) scale(1.1); }
+  }
+
+  /* ---------- Thanks screen ---------- */
+  #thanks { flex-direction: column; gap: 18px; text-align: center; padding: 20px; }
+  #thanks.active .cat { animation: happy 1s ease-in-out infinite; }
+  @keyframes happy {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-14px) rotate(3deg); }
+  }
+  #thanks h1 {
+    font-size: clamp(34px, 8vw, 64px);
+    color: var(--pink-dark);
+  }
+  #thanks.active h1 { animation: pop .8s cubic-bezier(.2, 1.6, .4, 1) both .2s; }
+  #thanks p { font-size: clamp(18px, 4vw, 24px); }
+  @keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .heart {
+    position: fixed; bottom: -40px; pointer-events: none;
+    animation: rise linear forwards;
+  }
+  @keyframes rise {
+    to { transform: translate(var(--drift), -115vh) rotate(var(--spin)); opacity: .2; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .meow-btn, .cat.crying, .hint, .accept-btn.urgent { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. Crying cat + MEOW button -->
+<section id="start" class="screen active">
+  <div class="start-row">
+    <svg class="cat crying" viewBox="0 0 200 200" aria-label="Crying cat">
+      <path d="M42 85 L52 18 L95 55 Z" fill="#f4b67a" stroke="#5a3a22" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M158 85 L148 18 L105 55 Z" fill="#f4b67a" stroke="#5a3a22" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M57 34 L62 62 L82 54 Z" fill="#f7a1b5"/>
+      <path d="M143 34 L138 62 L118 54 Z" fill="#f7a1b5"/>
+      <ellipse cx="100" cy="112" rx="74" ry="62" fill="#f4b67a" stroke="#5a3a22" stroke-width="4"/>
+      <path d="M86 52 Q92 66 88 76 M100 50 L100 72 M114 52 Q108 66 112 76" stroke="#d98f4e" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <!-- sad brows -->
+      <path d="M52 90 Q66 84 84 78" stroke="#5a3a22" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M148 90 Q134 84 116 78" stroke="#5a3a22" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <!-- watery eyes -->
+      <ellipse cx="70" cy="108" rx="15" ry="17" fill="#3b2516"/>
+      <ellipse cx="130" cy="108" rx="15" ry="17" fill="#3b2516"/>
+      <circle cx="75" cy="101" r="6" fill="#fff"/>
+      <circle cx="135" cy="101" r="6" fill="#fff"/>
+      <circle cx="65" cy="114" r="3" fill="#fff"/>
+      <circle cx="125" cy="114" r="3" fill="#fff"/>
+      <path d="M54 118 Q70 130 86 118" stroke="#6ec6ff" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M114 118 Q130 130 146 118" stroke="#6ec6ff" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <!-- blush -->
+      <ellipse cx="46" cy="136" rx="11" ry="6" fill="#f78fa7" opacity=".55"/>
+      <ellipse cx="154" cy="136" rx="11" ry="6" fill="#f78fa7" opacity=".55"/>
+      <!-- nose + frown -->
+      <path d="M93 128 L107 128 L100 136 Z" fill="#f77f9b" stroke="#5a3a22" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M84 156 Q100 142 116 156" stroke="#5a3a22" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <!-- whiskers -->
+      <path d="M40 140 L12 134 M40 148 L12 152 M160 140 L188 134 M160 148 L188 152" stroke="#5a3a22" stroke-width="3" stroke-linecap="round"/>
+      <!-- tears -->
+      <ellipse class="tear" cx="58" cy="128" rx="5" ry="7" fill="#6ec6ff"/>
+      <ellipse class="tear d2" cx="80" cy="128" rx="4" ry="6" fill="#6ec6ff"/>
+      <ellipse class="tear d3" cx="142" cy="128" rx="5" ry="7" fill="#6ec6ff"/>
+      <ellipse class="tear d4" cx="120" cy="128" rx="4" ry="6" fill="#6ec6ff"/>
+    </svg>
+
+    <div class="btn-col">
+      <button id="meowBtn" class="meow-btn">MEOW 🐾</button>
+      <p class="hint">👆 click me please... 🥺</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Sorry rain -->
+<section id="sorry" class="screen">
+  <div id="fall"></div>
+  <div id="rain"></div>
+  <div class="sorry-head">
+    <h1>I'm Ponchashta sorry GoHon 🥺</h1>
+    <div class="counter" id="counterLine">🌸 <b id="count">0</b> / 50 sorry</div>
+  </div>
+  <button id="acceptBtn" class="accept-btn">Apology Accepted 💖</button>
+</section>
+
+<!-- 3. Thank you -->
+<section id="thanks" class="screen">
+  <svg class="cat" viewBox="0 0 200 200" aria-label="Happy cat">
+    <path d="M42 85 L52 18 L95 55 Z" fill="#f4b67a" stroke="#5a3a22" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M158 85 L148 18 L105 55 Z" fill="#f4b67a" stroke="#5a3a22" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M57 34 L62 62 L82 54 Z" fill="#f7a1b5"/>
+    <path d="M143 34 L138 62 L118 54 Z" fill="#f7a1b5"/>
+    <ellipse cx="100" cy="112" rx="74" ry="62" fill="#f4b67a" stroke="#5a3a22" stroke-width="4"/>
+    <path d="M86 52 Q92 66 88 76 M100 50 L100 72 M114 52 Q108 66 112 76" stroke="#d98f4e" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- happy eyes ^ ^ -->
+    <path d="M54 112 Q70 90 86 112" stroke="#3b2516" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M114 112 Q130 90 146 112" stroke="#3b2516" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <!-- blush -->
+    <ellipse cx="48" cy="132" rx="13" ry="8" fill="#f78fa7" opacity=".8"/>
+    <ellipse cx="152" cy="132" rx="13" ry="8" fill="#f78fa7" opacity=".8"/>
+    <!-- nose + smile -->
+    <path d="M93 124 L107 124 L100 132 Z" fill="#f77f9b" stroke="#5a3a22" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M100 132 Q100 146 86 146 Q78 146 76 138 M100 132 Q100 146 114 146 Q122 146 124 138" stroke="#5a3a22" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M90 147 Q100 162 110 147 Z" fill="#ff7a95"/>
+    <!-- whiskers -->
+    <path d="M40 140 L12 134 M40 148 L12 152 M160 140 L188 134 M160 148 L188 152" stroke="#5a3a22" stroke-width="3" stroke-linecap="round"/>
+    <!-- little hearts -->
+    <text x="164" y="40" font-size="26">💖</text>
+    <text x="10" y="60" font-size="20">💕</text>
+  </svg>
+  <h1>Thank you GoHon! 💖</h1>
+  <p>Meow meow… love you 😽🌸</p>
+</section>
+
+<script>
+  const TOTAL = 50;
+  const FLOWERS = ['🌸', '🌷', '🌹', '🌺', '🌼', '💐', '🌻', '🏵️'];
+  const HEARTS = ['💖', '💕', '💗', '💓', '💘', '🌸', '😽'];
+  const $ = id => document.getElementById(id);
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  let count = 0;
+  let sorryTimer = null, fallTimer = null, heartTimer = null;
+
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  }
+
+  function burst(n) {
+    const box = $('sorry');
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement('span');
+      el.className = 'burst';
+      el.textContent = pick(FLOWERS);
+      const angle = rand(0, Math.PI * 2);
+      const dist = rand(25, 55); // vmin
+      el.style.setProperty('--dx', Math.cos(angle) * dist + 'vmin');
+      el.style.setProperty('--dy', Math.sin(angle) * dist + 'vmin');
+      el.style.setProperty('--r', rand(-180, 180) + 'deg');
+      el.style.animationDelay = rand(0, .25) + 's';
+      el.addEventListener('animationend', () => el.remove());
+      box.appendChild(el);
+    }
+  }
+
+  function fallingFlower() {
+    const el = document.createElement('span');
+    el.className = 'fall';
+    el.textContent = pick(FLOWERS);
+    el.style.left = rand(0, 100) + 'vw';
+    el.style.fontSize = rand(18, 34) + 'px';
+    el.style.setProperty('--drift', rand(-60, 60) + 'px');
+    el.style.setProperty('--spin', rand(-360, 360) + 'deg');
+    el.style.animationDuration = rand(5, 9) + 's';
+    el.addEventListener('animationend', () => el.remove());
+    $('fall').appendChild(el);
+  }
+
+  function spawnSorry() {
+    count++;
+    const num = $('count');
+    num.textContent = count;
+    num.classList.remove('bump'); void num.offsetWidth; num.classList.add('bump');
+
+    const el = document.createElement('div');
+    el.className = 'sorry-item';
+    el.innerHTML = `<span class="f">${pick(FLOWERS)}</span><span>sorry</span>`;
+    el.style.left = rand(12, 88) + '%';
+    el.style.top = rand(26, 80) + '%';
+    el.style.setProperty('--rot', rand(-15, 15) + 'deg');
+    $('rain').appendChild(el);
+
+    if (count >= TOTAL) {
+      clearInterval(sorryTimer);
+      $('counterLine').innerHTML = '🌸 <b>50</b> / 50 sorry… ebar maf kore dao? 🥺';
+      $('acceptBtn').classList.add('urgent');
+    }
+  }
+
+  function risingHeart() {
+    const el = document.createElement('span');
+    el.className = 'heart';
+    el.textContent = pick(HEARTS);
+    el.style.left = rand(0, 100) + 'vw';
+    el.style.fontSize = rand(20, 40) + 'px';
+    el.style.setProperty('--drift', rand(-80, 80) + 'px');
+    el.style.setProperty('--spin', rand(-40, 40) + 'deg');
+    el.style.animationDuration = rand(4, 8) + 's';
+    el.addEventListener('animationend', () => el.remove());
+    $('thanks').appendChild(el);
+  }
+
+  $('meowBtn').addEventListener('click', () => {
+    show('sorry');
+    burst(40);
+    fallTimer = setInterval(fallingFlower, 280);
+    setTimeout(() => { sorryTimer = setInterval(spawnSorry, 400); }, 900);
+  });
+
+  $('acceptBtn').addEventListener('click', () => {
+    clearInterval(sorryTimer);
+    clearInterval(fallTimer);
+    document.querySelectorAll('.sorry-item').forEach((el, i) => {
+      setTimeout(() => el.classList.add('bye'), i * 15);
+    });
+    setTimeout(() => {
+      show('thanks');
+      for (let i = 0; i < 25; i++) setTimeout(risingHeart, i * 60);
+      heartTimer = setInterval(risingHeart, 350);
+    }, 700);
+  });
+</script>
+</body>
+</html>
